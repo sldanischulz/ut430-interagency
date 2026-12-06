@@ -1,0 +1,945 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter:Regular";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root {
+  --ink: #111820;
+  --muted: #64717b;
+  --line: #1c252b;
+  --blue: #6ecdf0;
+  --blue-light: #e5f7ff;
+  --surface: #d9d9d9;
+  --green: #aae355;
+  --red: #e97e7e;
+  --yellow: #f1cf69;
+}
+
+@layer base {
+  * {
+    scrollbar-color: #9aa6ad transparent;
+  }
+
+  html {
+    height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-width: 320px;
+    height: 100%;
+    background: #f7f7f5;
+    color: var(--ink);
+    font-family: "Inter:Regular", Inter, Arial, sans-serif;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  button,
+  input {
+    font-family: inherit;
+  }
+}
+
+.app-shell {
+  height: 100dvh;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 1000;
+  top: 0;
+  flex: 0 0 116px;
+  min-height: 116px;
+  border-bottom: 1px solid var(--line);
+  background: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px max(30px, calc((100vw - 1210px) / 2));
+}
+
+.site-header h1 {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.32px;
+}
+
+.site-header p {
+  margin-top: 7px;
+  font-size: 12px;
+  letter-spacing: -0.12px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.package-download {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--ink);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.package-download:hover,
+.package-download:focus-visible {
+  background: var(--blue-light);
+}
+
+.authority-logo {
+  width: 152px;
+  height: 88px;
+  object-fit: contain;
+}
+
+.dashboard {
+  width: min(1210px, calc(100% - 48px));
+  margin: 30px auto;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.error-banner {
+  border: 1px solid #8d2525;
+  background: #fff0ef;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+
+.overview-grid {
+  flex: 0 0 250px;
+  display: grid;
+  grid-template-columns: minmax(0, 746fr) minmax(205px, 247fr) minmax(160px, 181fr);
+  gap: 18px;
+}
+
+.panel {
+  height: 250px;
+  border: 1px solid var(--line);
+  background: var(--blue-light);
+  padding: 14px;
+}
+
+.section-heading {
+  min-height: 25px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading h2,
+.lots-title h2 {
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.16px;
+}
+
+.section-heading > span,
+.lots-title > span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.planning-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 0.5px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 2px;
+}
+
+.planning-mode-toggle button {
+  height: 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0 11px;
+  font-size: 10px;
+}
+
+.planning-mode-toggle button.active {
+  background: var(--blue);
+}
+
+.plan-grid {
+  height: 182px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.structure-dimensions {
+  height: 182px;
+  border: 1px solid rgba(17, 24, 32, 0.55);
+  background: rgba(255, 255, 255, 0.6);
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(300px, 1.2fr);
+  align-items: center;
+  gap: 28px;
+  margin-top: 10px;
+  padding: 24px 28px;
+}
+
+.structure-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.structure-copy > span {
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.structure-copy strong {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.dimension-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 14px;
+}
+
+.dimension-inputs label {
+  display: grid;
+  gap: 7px;
+}
+
+.dimension-inputs label > span {
+  font-size: 11px;
+}
+
+.dimension-inputs label > div {
+  height: 56px;
+  border: 1px solid var(--line);
+  background: white;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.dimension-inputs input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 26px;
+}
+
+.dimension-slider {
+  width: 100%;
+  height: 16px;
+  accent-color: #25addd;
+  cursor: pointer;
+}
+
+.dimension-inputs small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dimension-by {
+  padding-bottom: 17px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.plan-card {
+  min-width: 0;
+  border: 0.5px solid var(--line);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--blue);
+  overflow: hidden;
+  text-align: center;
+  transition:
+    box-shadow 130ms ease,
+    transform 130ms ease;
+}
+
+.plan-card:hover {
+  transform: translateY(-2px);
+}
+
+.plan-card.is-selected {
+  box-shadow: 0 0 0 5px #060a0c;
+}
+
+.plan-card > img,
+.plan-card > .image-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-bottom: 0.5px solid var(--line);
+}
+
+.plan-copy {
+  min-height: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3px 5px;
+}
+
+.plan-copy strong {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.plan-copy small {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.plan-copy em {
+  color: #235064;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 1.3;
+}
+
+.flag-list {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.flag-success,
+.flag-note,
+.flag-orange {
+  min-height: 42px;
+  border: 1px solid rgba(17, 24, 32, 0.45);
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.flag-success > span,
+.flag-note > span,
+.flag-orange > span {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--green);
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.flag-note > span {
+  background: var(--yellow);
+}
+
+.flag-orange > span {
+  background: #efb45f;
+}
+
+.empty-copy {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.metric-list {
+  display: grid;
+  gap: 7px;
+  padding-top: 10px;
+}
+
+.metric {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 43px 1fr;
+  align-items: center;
+  font-size: 11px;
+}
+
+.metric strong {
+  padding-left: 9px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.metric span {
+  text-align: center;
+}
+
+.metric small {
+  display: block;
+  font-size: 7px;
+}
+
+.metric-green {
+  background: var(--green);
+}
+
+.metric-red {
+  background: var(--red);
+}
+
+.metric-orange {
+  background: #efb45f;
+}
+
+.lots-panel {
+  min-height: 0;
+  border: 1px solid var(--line);
+  margin-top: 30px;
+  background: var(--surface);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lots-toolbar {
+  flex: 0 0 49px;
+  height: 49px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: auto 220px minmax(280px, 449px);
+  align-items: center;
+  gap: 24px;
+  padding: 0 15px;
+}
+
+.lot-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.lots-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.view-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.view-toggle button {
+  height: 18px;
+  border: 0.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 9px;
+}
+
+.view-toggle button.active {
+  background: var(--blue);
+}
+
+.search-field {
+  height: 18px;
+  border: 0.5px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.search-field img {
+  width: 11px;
+  height: 11px;
+}
+
+.search-field input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 9px;
+}
+
+.search-field input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.lot-row {
+  position: relative;
+  width: 100%;
+  min-height: 65px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 190px minmax(180px, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  background: transparent;
+  padding: 10px 22px 10px 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    min-height 180ms ease;
+}
+
+.lot-row:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.lot-row.is-expanded {
+  min-height: 130px;
+}
+
+.lot-row:hover,
+.lot-row.is-expanded {
+  background: rgba(229, 247, 255, 0.45);
+}
+
+.lot-identity {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.lot-identity div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lot-identity strong {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.lot-identity span {
+  color: #4a545a;
+  font-size: 10px;
+}
+
+.lot-identity .compact-summary {
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.lot-row.is-expanded .compact-summary {
+  display: none;
+}
+
+.lot-identity .neighborhood {
+  color: #4a545a;
+}
+
+.lot-dot {
+  width: 10px;
+  height: 10px;
+  border: 0.5px solid var(--line);
+  border-radius: 50%;
+  background: #ffd735;
+  flex: 0 0 auto;
+}
+
+.lot-dot-green {
+  background: var(--green);
+}
+
+.lot-dot-orange {
+  background: #efb45f;
+}
+
+.lot-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(95px, 1fr));
+  gap: 5px 16px;
+  font-size: 10px;
+}
+
+.lot-details div {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 6px;
+}
+
+.lot-details dt {
+  color: #4e575c;
+}
+
+.lot-media {
+  display: grid;
+  grid-template-columns: 166px 166px;
+  gap: 25px;
+}
+
+.lot-media > img,
+.lot-media > .image-placeholder,
+.lot-media > .parcel-map,
+.lot-media > .parcel-map-shell {
+  width: 166px;
+  height: 86px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+
+.parcel-map-shell {
+  position: relative;
+}
+
+.parcel-map-shell .parcel-map {
+  width: 100%;
+  height: 100%;
+}
+
+.compact-map-link {
+  position: absolute;
+  z-index: 500;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.compact-map-link:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.image-placeholder {
+  background: #bfc3c5;
+  color: #3e464a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.image-placeholder span {
+  font-size: 10px;
+}
+
+.image-placeholder small {
+  color: #596368;
+  font-size: 8px;
+}
+
+.row-arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  color: #5a656b;
+  font-size: 18px;
+  transition: rotate 150ms ease;
+}
+
+.lot-row.is-expanded .row-arrow {
+  rotate: 90deg;
+}
+
+.empty-state,
+.loading-state {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  gap: 6px;
+  font-size: 12px;
+}
+
+.empty-state strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.map-view {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  background: #e6ebed;
+}
+
+.map-view > .parcel-map,
+.map-view > .image-placeholder {
+  width: 100%;
+  height: 100%;
+}
+
+.map-legend {
+  position: absolute;
+  z-index: 500;
+  left: 16px;
+  bottom: 16px;
+  border: 1px solid var(--line);
+  background: white;
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  font-size: 10px;
+}
+
+.map-legend div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.legend-dot-green {
+  background: #82c735;
+}
+
+.legend-dot-yellow {
+  background: #ffd735;
+}
+
+.legend-dot-orange {
+  background: #efb45f;
+}
+
+.leaflet-container {
+  font-family: "Inter:Regular", Inter, Arial, sans-serif;
+}
+
+.map-popup-link {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-popup-link:hover,
+.map-popup-link:focus-visible {
+  text-decoration: underline;
+}
+
+.parcel-map-compact .leaflet-control-attribution,
+.parcel-map-compact .leaflet-control-zoom {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1050px) {
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .dashboard {
+    min-height: auto;
+    flex: none;
+    display: block;
+  }
+
+  .overview-grid {
+    display: grid;
+    min-height: 0;
+    height: auto;
+    grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
+  }
+
+  .plans-panel {
+    grid-row: span 2;
+    height: auto;
+    min-height: 250px;
+  }
+
+  .flags-panel,
+  .metrics-panel {
+    height: auto;
+    min-height: 180px;
+  }
+
+  .lots-panel {
+    min-height: 413px;
+  }
+
+  .lot-list {
+    max-height: 520px;
+  }
+
+  .map-view {
+    height: 470px;
+  }
+
+  .lot-media {
+    grid-template-columns: repeat(2, 135px);
+    gap: 10px;
+  }
+
+  .lot-media > img,
+  .lot-media > .image-placeholder,
+  .lot-media > .parcel-map,
+  .lot-media > .parcel-map-shell {
+    width: 135px;
+    height: 80px;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .authority-logo {
+    display: none;
+  }
+
+  .dashboard {
+    width: calc(100% - 28px);
+    margin: 14px auto;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plans-panel {
+    grid-row: auto;
+  }
+
+  .plan-grid {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    flex-wrap: wrap;
+  }
+
+  .planning-mode-toggle {
+    order: 2;
+    width: 100%;
+  }
+
+  .planning-mode-toggle button {
+    flex: 1;
+  }
+
+  .structure-dimensions {
+    height: auto;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .plan-card {
+    min-height: 190px;
+  }
+
+  .flags-panel,
+  .metrics-panel {
+    min-height: 0;
+  }
+
+  .lots-toolbar {
+    height: auto;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .view-toggle {
+    width: 210px;
+  }
+
+  .search-field {
+    height: 30px;
+  }
+
+  .lot-row,
+  .lot-row.is-expanded {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .lot-details {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lot-media {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lot-media > img,
+  .lot-media > .image-placeholder,
+  .lot-media > .parcel-map,
+  .lot-media > .parcel-map-shell {
+    width: 100%;
+  }
+}
