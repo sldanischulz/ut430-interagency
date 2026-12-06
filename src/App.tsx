@@ -341,7 +341,11 @@ export default function App() {
   };
 
   const refreshWorkbook = () => {
-    fetch(`/data/plot-logic-sample.xlsx?refresh=${Date.now()}`, { cache: "no-store" })
+    // fetch(`/data/plot-logic-sample.xlsx?refresh=${Date.now()}`, { cache: "no-store" })
+    fetch(
+      `${import.meta.env.BASE_URL}data/plot-logic-sample.xlsx?refresh=${Date.now()}`,
+      { cache: "no-store" }
+    )
       .then((response) => {
         if (!response.ok) throw new Error("The workbook could not be loaded.");
         return response.arrayBuffer();
