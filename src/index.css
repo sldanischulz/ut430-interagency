@@ -733,23 +733,27 @@
   gap: 7px;
 }
 
-.legend-dot {
-  width: 10px;
+.legend-swatch {
+  width: 12px;
   height: 10px;
   border: 1px solid var(--line);
+}
+
+.legend-swatch-lots {
+  background: #9b59d0;
+}
+
+.legend-swatch-buildable {
+  background: #f28c28;
+}
+
+.legend-swatch-structure {
+  background: #4bb5c7;
+}
+
+.legend-swatch-points {
   border-radius: 50%;
-}
-
-.legend-dot-green {
-  background: #82c735;
-}
-
-.legend-dot-yellow {
-  background: #ffd735;
-}
-
-.legend-dot-orange {
-  background: #efb45f;
+  background: #e32636;
 }
 
 .leaflet-container {
