@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/filter-map-layers.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/filter-map-layers.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt"

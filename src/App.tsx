@@ -3,10 +3,6 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import * as XLSX from "xlsx";
 import proj4 from "proj4";
-import lotGeomsUrl from "../OZFS/IndividualLayers/LotGeoms.geojson?url";
-import buildableAreaUrl from "../OZFS/IndividualLayers/BuildableArea.geojson?url";
-import maxStructureUrl from "../OZFS/IndividualLayers/MaxStructure.geojson?url";
-import lotPointsUrl from "../OZFS/IndividualLayers/LotPoints.geojson?url";
 
 const assets = "/assets";
 
@@ -26,6 +22,11 @@ type Lot = {
   adjacentProperty: string;
   dlbaProperty: string;
   plotImage: string;
+};
+
+type GeoLot = Lot & {
+  vacant: boolean;
+  maxStructureRows: Array<{ width: number; depth: number }>;
 };
 
 type Plan = {
@@ -48,10 +49,10 @@ type ParcelMapLayers = Record<MapLayerName, GeoJSON.Feature[]>;
 type ParcelLayerIndex = Map<string, ParcelMapLayers>;
 
 const mapLayerSources: Array<[MapLayerName, string]> = [
-  ["lotGeoms", lotGeomsUrl],
-  ["buildableAreas", buildableAreaUrl],
-  ["maxStructure", maxStructureUrl],
-  ["lotPoints", lotPointsUrl],
+  ["lotGeoms", `${import.meta.env.BASE_URL}data/map-layers/lot-geoms.geojson`],
+  ["buildableAreas", `${import.meta.env.BASE_URL}data/map-layers/buildable-area.geojson`],
+  ["maxStructure", `${import.meta.env.BASE_URL}data/map-layers/max-structure.geojson`],
+  ["lotPoints", `${import.meta.env.BASE_URL}data/map-layers/lot-points.geojson`],
 ];
 
 proj4.defs(
@@ -61,6 +62,15 @@ proj4.defs(
 
 const normalizeParcelId = (parcelId: unknown) =>
   String(parcelId ?? "").trim().replace(/\.0+$/, "").replace(/\.$/, "");
+
+const hasCompatibleDimensions = (lot: GeoLot, criteria: FitCriteria) =>
+  lot.maxStructureRows.some(
+    (row) => {
+      const width = criteria.mode === "plans" ? lot.width : row.width;
+      const depth = criteria.mode === "plans" ? lot.depth : row.depth;
+      return width >= criteria.width && depth >= criteria.depth;
+    },
+  );
 
 const reprojectCoordinates = (coordinates: unknown): unknown => {
   if (!Array.isArray(coordinates)) return coordinates;
@@ -116,9 +126,7 @@ type FitCriteria = {
 };
 
 const fitsDirectly = (lot: Lot, criteria: FitCriteria) =>
-  criteria.mode === "structure"
-    ? lot.buildableWidth >= criteria.width && lot.buildableDepth >= criteria.depth
-    : lot.width >= criteria.width && lot.depth >= criteria.depth;
+  lot.buildableWidth >= criteria.width && lot.buildableDepth >= criteria.depth;
 
 const needsAdjacentLot = (lot: Lot, criteria: FitCriteria) =>
   (criteria.mode === "structure"
@@ -271,7 +279,7 @@ function ParcelMap({
   onSelect,
   onParcelSelect,
 }: {
-  lots: Lot[];
+  lots: Array<Pick<Lot, "parcelId" | "address">>;
   layers: ParcelLayerIndex | null;
   layersError: string;
   compact?: boolean;
@@ -311,10 +319,17 @@ function ParcelMap({
     if (!mapElement.current || !featureCount) return;
 
     const map = L.map(mapElement.current, {
-      attributionControl: false,
+      attributionControl: !compact,
       zoomControl: !compact,
       preferCanvas: true,
     });
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19,
+      },
+    ).addTo(map);
     const panes = [
       ["lotGeomsPane", 400],
       ["buildableAreasPane", 410],
@@ -333,12 +348,18 @@ function ParcelMap({
       const lot = lotByParcelId.get(normalizeParcelId(feature.properties?.parcel_id));
       if (!lot) return;
 
-      const popupLink = document.createElement("button");
-      popupLink.type = "button";
-      popupLink.className = "map-popup-link";
-      popupLink.textContent = lot.address;
-      popupLink.addEventListener("click", () => onParcelSelect?.(lot.parcelId));
-      layer.bindPopup(popupLink);
+      if (onParcelSelect) {
+        const popupLink = document.createElement("button");
+        popupLink.type = "button";
+        popupLink.className = "map-popup-link";
+        popupLink.textContent = lot.address;
+        popupLink.addEventListener("click", () => onParcelSelect(lot.parcelId));
+        layer.bindPopup(popupLink);
+      } else {
+        const popupLabel = document.createElement("div");
+        popupLabel.textContent = `${lot.address} · Parcel ${lot.parcelId}`;
+        layer.bindPopup(popupLabel);
+      }
     };
     const bounds = L.latLngBounds([]);
     const addGeoJsonLayer = (layer: L.GeoJSON) => {
@@ -356,7 +377,12 @@ function ParcelMap({
         toFeatureCollection(parcelLayers.lotGeoms),
         {
           pane: "lotGeomsPane",
-          style: { color: "#53616b", weight: compact ? 1 : 1.5, fillColor: "#d8dfe2", fillOpacity: 0.3 },
+          style: {
+            color: "#542080",
+            weight: compact ? 1 : 1.5,
+            fillColor: "#9b59d0",
+            fillOpacity: 0.38,
+          },
           onEachFeature,
         },
       ),
@@ -366,7 +392,7 @@ function ParcelMap({
         toFeatureCollection(parcelLayers.buildableAreas),
         {
           pane: "buildableAreasPane",
-          style: { color: "#558b2f", weight: 1, fillColor: "#82c735", fillOpacity: 0.48 },
+          style: { color: "#a84f10", weight: 1, fillColor: "#f28c28", fillOpacity: 0.58 },
           onEachFeature,
         },
       ),
@@ -376,7 +402,7 @@ function ParcelMap({
         toFeatureCollection(parcelLayers.maxStructure),
         {
           pane: "maxStructurePane",
-          style: { color: "#a84f20", weight: 1, fillColor: "#ef8b45", fillOpacity: 0.78 },
+          style: { color: "#176b87", weight: 1, fillColor: "#4bb5c7", fillOpacity: 0.35 },
           onEachFeature,
         },
       ),
@@ -390,9 +416,9 @@ function ParcelMap({
             L.circleMarker(latlng, {
               pane: "lotPointsPane",
               radius: compact ? 3 : 4,
-              color: "#17212b",
+              color: "#7f1010",
               weight: 1,
-              fillColor: "#ffd735",
+              fillColor: "#e32636",
               fillOpacity: 1,
             }),
         },
@@ -528,49 +554,96 @@ export default function App() {
     [activePlan, planningMode, structureDepth, structureWidth],
   );
 
-  const compatibleLots = useMemo(() => {
-    if (!data || !fitCriteria || fitCriteria.width <= 0 || fitCriteria.depth <= 0) return [];
-    return data.lots.filter(
-      (lot) =>
-        (fitsDirectly(lot, fitCriteria) || needsAdjacentLot(lot, fitCriteria)) &&
-        lot.address.toLowerCase().includes(query.trim().toLowerCase()),
-    );
-  }, [data, fitCriteria, query]);
+  const geoLots = useMemo<GeoLot[]>(() => {
+    if (!mapLayers) return [];
 
-  const displayedLots = useMemo(
-    () =>
-      [...compatibleLots].sort(
-        (first, second) =>
-          Number(Boolean(fitCriteria && fitsDirectly(second, fitCriteria))) -
-          Number(Boolean(fitCriteria && fitsDirectly(first, fitCriteria))),
-      ),
-    [compatibleLots, fitCriteria],
+    return [...mapLayers.entries()].flatMap(([parcelId, layers]) => {
+      const point = layers.lotPoints[0]?.properties;
+      if (!point) return [];
+
+      const maxStructureRows = layers.maxStructure.flatMap((feature) => {
+        const width = Number(feature.properties?.buildable_width_ft);
+        const depth = Number(feature.properties?.buildable_depth_ft);
+        return Number.isFinite(width) && Number.isFinite(depth) ? [{ width, depth }] : [];
+      });
+      const bestStructure = [...maxStructureRows].sort(
+        (first, second) => second.width * second.depth - first.width * first.depth,
+      )[0];
+      const lotArea = Number(point.lot_area_sqft) || 0;
+      const lowThreshold = data?.lowThreshold ?? 3500;
+      const highThreshold = data?.highThreshold ?? 5000;
+      const distribution =
+        lotArea > highThreshold ? "Large" : lotArea < lowThreshold ? "Small" : "Average";
+      const vacantValue = String(point.vacant ?? "").trim().toLowerCase();
+
+      return [{
+        parcelId,
+        address: String(point.dlba_address || `Parcel ${parcelId}`),
+        neighborhood: String(point.dlba_neighborhood || ""),
+        width: Number(point.lot_width) || 0,
+        depth: Number(point.lot_depth) || 0,
+        buildableWidth: bestStructure?.width ?? 0,
+        buildableDepth: bestStructure?.depth ?? 0,
+        squareFootage: lotArea,
+        zone: String(point.zone || point.zone_prop || ""),
+        distribution,
+        adjacentProperty: "",
+        dlbaProperty: "",
+        plotImage: "",
+        vacant: ["true", "yes", "y", "1"].includes(vacantValue),
+        maxStructureRows,
+      }];
+    });
+  }, [data?.highThreshold, data?.lowThreshold, mapLayers]);
+
+  const compatibleLots = useMemo(() => {
+    if (!fitCriteria || fitCriteria.width <= 0 || fitCriteria.depth <= 0) return [];
+    const search = query.trim().toLowerCase();
+
+    return geoLots
+      .filter(
+        (lot) =>
+          hasCompatibleDimensions(lot, fitCriteria) &&
+          lot.address.toLowerCase().includes(search),
+      )
+      .map((lot) => {
+        const fittingStructure =
+          fitCriteria.mode === "structure"
+            ? lot.maxStructureRows.find(
+                ({ width, depth }) => width >= fitCriteria.width && depth >= fitCriteria.depth,
+              )
+            : undefined;
+        return fittingStructure
+          ? {
+              ...lot,
+              buildableWidth: fittingStructure.width,
+              buildableDepth: fittingStructure.depth,
+            }
+          : lot;
+      });
+  }, [fitCriteria, geoLots, query]);
+
+  const displayedLots = useMemo(() => compatibleLots, [compatibleLots]);
+  const mapLots = useMemo(
+    () => displayedLots.map(({ parcelId, address }) => ({ parcelId, address })),
+    [displayedLots],
   );
   const selectedLot =
     displayedLots.find((lot) => lot.parcelId === selectedParcel) ?? displayedLots[0];
 
   const categoryMetrics = useMemo(() => {
-    const requiredArea =
-      planningMode === "plans" && activePlan ? activePlan.width * activePlan.depth : 0;
-    const calculateMetric = (label: string, lots: Lot[], subtitle: string) => {
+    const calculateMetric = (label: string, lots: GeoLot[], subtitle: string) => {
       const buildableByRight = lots.filter(
-        (lot) =>
-          fitCriteria &&
-          (planningMode === "structure"
-            ? fitsDirectly(lot, fitCriteria)
-            : requiredArea > 0 && lot.squareFootage >= requiredArea),
+        (lot) => fitCriteria && hasCompatibleDimensions(lot, fitCriteria),
       ).length;
       const percentage = lots.length ? Math.round((buildableByRight / lots.length) * 100) : 0;
       return { label, subtitle, percentage };
     };
 
-    const allLots = data?.lots ?? [];
-    const vacantLots = allLots.filter((lot) =>
-      lot.dlbaProperty.trim().toLowerCase().startsWith("y"),
-    );
+    const vacantLots = geoLots.filter((lot) => lot.vacant);
     const distributionMetrics = ["Large", "Average", "Small"].map((distribution) => {
-      const lots = (data?.lots ?? []).filter(
-        (lot) => lot.distribution.trim().toLowerCase() === distribution.toLowerCase(),
+      const lots = geoLots.filter(
+        (lot) => lot.distribution.toLowerCase() === distribution.toLowerCase(),
       );
       const subtitle =
         distribution === "Large"
@@ -584,7 +657,7 @@ export default function App() {
     });
 
     return [calculateMetric("All Vacant Lots", vacantLots, ""), ...distributionMetrics];
-  }, [activePlan, data, fitCriteria, planningMode]);
+  }, [data?.highThreshold, data?.lowThreshold, fitCriteria, geoLots]);
 
   const flags = useMemo(() => {
     if (!fitCriteria) return [];
@@ -847,8 +920,10 @@ export default function App() {
             </label>
           </div>
 
-          {isLoading ? (
-            <div className="loading-state">Reading workbook…</div>
+          {isLoading || (!mapLayers && !mapLayersError) ? (
+            <div className="loading-state">
+              {isLoading ? "Reading workbook…" : "Loading parcel data…"}
+            </div>
           ) : view === "list" ? (
             <div className="lot-list" ref={lotList}>
               {displayedLots.map((lot) => {
@@ -926,12 +1001,8 @@ export default function App() {
                             <dd>{lot.zone || "—"}</dd>
                           </div>
                           <div>
-                            <dt>{planningMode === "structure" ? "Buildable size" : "Lot size"}</dt>
-                            <dd>
-                              {planningMode === "structure"
-                                ? `${lot.buildableWidth} × ${lot.buildableDepth} ft`
-                                : `${lot.width} × ${lot.depth} ft`}
-                            </dd>
+                            <dt>Buildable size</dt>
+                            <dd>{lot.buildableWidth} × {lot.buildableDepth} ft</dd>
                           </div>
                         </dl>
                         <div className="lot-media">
@@ -969,19 +1040,15 @@ export default function App() {
           ) : (
             <div className="map-view">
               <ParcelMap
-                lots={displayedLots}
+                lots={mapLots}
                 layers={mapLayers}
                 layersError={mapLayersError}
-                onParcelSelect={(parcelId) => {
-                  setSelectedParcel(parcelId);
-                  setView("list");
-                }}
               />
               <div className="map-legend" aria-label="Map layer legend">
-                <div><span className="legend-swatch legend-swatch-lots" />LotGeoms</div>
-                <div><span className="legend-swatch legend-swatch-buildable" />BuildableArea</div>
+                <div><span className="legend-swatch legend-swatch-lots" />LotGeom</div>
+                <div><span className="legend-swatch legend-swatch-buildable" />Buildable area</div>
                 <div><span className="legend-swatch legend-swatch-structure" />MaxStructure</div>
-                <div><span className="legend-swatch legend-swatch-points" />LotPoints</div>
+                <div><span className="legend-swatch legend-swatch-points" />Centroids</div>
               </div>
             </div>
           )}

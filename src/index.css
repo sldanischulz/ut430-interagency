@@ -740,20 +740,20 @@
 }
 
 .legend-swatch-lots {
-  background: #d8dfe2;
+  background: #9b59d0;
 }
 
 .legend-swatch-buildable {
-  background: #82c735;
+  background: #f28c28;
 }
 
 .legend-swatch-structure {
-  background: #ef8b45;
+  background: #4bb5c7;
 }
 
 .legend-swatch-points {
   border-radius: 50%;
-  background: #ffd735;
+  background: #e32636;
 }
 
 .leaflet-container {
